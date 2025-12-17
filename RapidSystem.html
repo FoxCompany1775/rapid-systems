@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Rapid Systems Architecture — Fundamentals of Building AI</title>
+  <meta name="description" content="Learn AI architecture and the fundamentals of building AI systems: data, training, evaluation, deployment, and safety." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Rapid Systems Architecture — Fundamentals of Building AI" />
+  <meta property="og:description" content="A modern site about AI architecture and how to build AI systems end-to-end." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root{
+      --bg:#070b14;
+      --panel:#0b1220cc;
+      --panelSolid:#0b1220;
+      --text:#e8eefc;
+      --muted:#a7b3d6;
+      --brand:#7c5cff;
+      --brand2:#2de2e6;
+      --ok:#3ddc97;
+      --warn:#ffcc66;
+      --danger:#ff4d6d;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:24px;
+      --max:1150px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1100px 600px at 15% 0%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(900px 520px at 90% 10%, rgba(45,226,230,.22), transparent 55%),
+        radial-gradient(700px 500px at 50% 95%, rgba(61,220,151,.14), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:var(--max); margin:0 auto; padding:0 20px}
+    .pill{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:10px 14px; border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      border-radius:999px;
+      color:var(--muted);
+      backdrop-filter: blur(10px);
+    }
+    .dot{width:8px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 16px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      cursor:pointer;
+      transition:transform .15s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.18)}
+    .btn.primary{
+      background:linear-gradient(90deg, rgba(124,92,255,.9), rgba(45,226,230,.75));
+      border-color:rgba(255,255,255,.18);
+      color:#0a0f1d;
+      font-weight:700;
+    }
+    .btn.primary:hover{filter:brightness(1.05)}
+    .btn.small{padding:10px 12px; border-radius:12px; font-size:14px}
+    .btn.icon{
+      width:44px;height:44px;border-radius:14px;padding:0
+    }
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:3px 8px;
+      border:1px solid var(--border);
+      border-bottom-color:rgba(255,255,255,.22);
+      background:rgba(255,255,255,.06);
+      border-radius:8px;
+      color:var(--muted);
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      background:rgba(7,11,20,.55);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(12px);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 50%),
+                  linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 10px 30px rgba(124,92,255,.22);
+      border:1px solid rgba(255,255,255,.16);
+    }
+    .brand b{letter-spacing:.2px}
+    .navlinks{display:flex; gap:18px; align-items:center}
+    .navlinks a{
+      color:var(--muted);
+      padding:10px 10px;
+      border-radius:12px;
+      transition:background .15s ease, color .15s ease;
+    }
+    .navlinks a:hover{background:rgba(255,255,255,.06); color:var(--text)}
+    .rightActions{display:flex; gap:10px; align-items:center}
+    .hamburger{display:none}
+    .mobileMenu{
+      display:none;
+      padding:0 0 14px 0;
+    }
+    .mobileMenu a{
+      display:block;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      margin-top:10px;
+      color:var(--muted);
+    }
+    .mobileMenu a:hover{color:var(--text); border-color:rgba(255,255,255,.18)}
+
+    /* Hero */
+    .hero{
+      padding:64px 0 18px 0;
+    }
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:22px;
+      align-items:stretch;
+    }
+    .heroCard{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius2);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroCard::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:radial-gradient(700px 240px at 15% 10%, rgba(124,92,255,.35), transparent 50%),
+                 radial-gradient(600px 220px at 85% 25%, rgba(45,226,230,.20), transparent 55%);
+      opacity:.75;
+      pointer-events:none;
+    }
+    .heroInner{position:relative; padding:26px}
+    h1{
+      margin:14px 0 12px 0;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height:1.05;
+      letter-spacing:-.6px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height:1.5;
+      margin:0 0 18px 0;
+      max-width:60ch;
+    }
+    .heroActions{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .miniStats{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    .stat{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:16px;
+      padding:12px;
+    }
+    .stat b{display:block; font-size:16px}
+    .stat span{color:var(--muted); font-size:13px}
+
+    /* Side panel */
+    .side{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .panel{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius2);
+      background:rgba(11,18,32,.55);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 50px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .panelHead{
+      padding:18px 18px 0 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+    }
+    .panelHead h3{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .panelHead p{
+      margin:6px 0 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .panelBody{padding:16px 18px 18px 18px}
+    .callBox{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:18px;
+      padding:14px;
+    }
+    .callBox .left{
+      display:flex; flex-direction:column; gap:4px;
+      min-width:0;
+    }
+    .callBox .left b{font-size:14px}
+    .callBox .left span{color:var(--muted); font-size:13px}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    /* Sections */
+    section{padding:38px 0}
+    .sectionTitle{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:18px;
+      margin-bottom:16px;
+    }
+    .sectionTitle h2{
+      margin:0;
+      font-size:22px;
+      letter-spacing:-.2px;
+    }
+    .sectionTitle p{
+      margin:0;
+      color:var(--muted);
+      max-width:60ch;
+      line-height:1.5;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    .card{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:var(--radius);
+      padding:16px;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      position:relative;
+      overflow:hidden;
+      min-height:140px;
+    }
+    .card:hover{transform: translateY(-2px); border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.06)}
+    .card h4{margin:8px 0 8px 0}
+    .card p{margin:0; color:var(--muted); line-height:1.5; font-size:14px}
+    .iconBlob{
+      width:34px; height:34px; border-radius:14px;
+      display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(124,92,255,.45), rgba(45,226,230,.20));
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .muted{color:var(--muted)}
+
+    /* Architecture tabs */
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin:10px 0 14px 0;
+    }
+    .tab{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      cursor:pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      user-select:none;
+      font-size:13px;
+    }
+    .tab[aria-selected="true"]{
+      color:var(--text);
+      border-color:rgba(255,255,255,.18);
+      background:rgba(255,255,255,.08);
+    }
+    .arch{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+    }
+    .diagram{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+      border-radius:var(--radius2);
+      padding:16px;
+      overflow:hidden;
+      position:relative;
+    }
+    .nodeRow{display:flex; gap:10px; flex-wrap:wrap}
+    .node{
+      flex:1;
+      min-width:150px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(11,18,32,.65);
+      border-radius:16px;
+      padding:12px;
+      position:relative;
+    }
+    .node b{display:block; font-size:13px}
+    .node span{display:block; margin-top:6px; color:var(--muted); font-size:12px; line-height:1.35}
+    .pipe{
+      height:10px;
+      margin:10px 0;
+      border-radius:99px;
+      background:linear-gradient(90deg, rgba(124,92,255,.55), rgba(45,226,230,.38));
+      opacity:.8;
+    }
+    .details{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:var(--radius2);
+      padding:16px;
+    }
+    .details h3{margin:0 0 8px 0; font-size:16px}
+    .details ul{margin:0; padding-left:18px; color:var(--muted); line-height:1.6}
+    .codeBox{
+      margin-top:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.25);
+      border-radius:16px;
+      padding:12px;
+      font-family:var(--mono);
+      font-size:12px;
+      line-height:1.5;
+      color:#dbe6ff;
+      overflow:auto;
+    }
+
+    /* Stepper */
+    .stepper{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    .steps{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      border-radius:var(--radius2);
+      padding:14px;
+    }
+    .step{
+      display:flex; gap:12px;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      margin-bottom:10px;
+      cursor:pointer;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .step:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.05)}
+    .step[aria-current="true"]{border-color:rgba(45,226,230,.35); background:rgba(45,226,230,.08)}
+    .num{
+      width:28px;height:28px;border-radius:12px;
+      background:linear-gradient(135deg, rgba(124,92,255,.45), rgba(45,226,230,.22));
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.14);
+      font-weight:700; color:var(--text);
+      font-size:13px;
+      flex:0 0 auto;
+    }
+    .step b{display:block; font-size:14px}
+    .step span{display:block; color:var(--muted); font-size:12px; margin-top:4px; line-height:1.4}
+    .stepDetail{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(11,18,32,.55);
+      border-radius:var(--radius2);
+      padding:16px;
+      overflow:hidden;
+    }
+    .stepDetail h3{margin:0 0 6px 0}
+    .stepDetail p{margin:0; color:var(--muted); line-height:1.6}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    .chip{
+      font-size:12px; color:var(--muted);
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+      padding:6px 10px; border-radius:999px;
+    }
+
+    /* Contact */
+    .contactGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    form{
+      display:grid;
+      gap:10px;
+    }
+    label{font-size:13px; color:var(--muted)}
+    input, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:120px; resize:vertical}
+    input:focus, textarea:focus{border-color:rgba(45,226,230,.35)}
+    .formRow{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+
+    footer{
+      padding:30px 0 44px 0;
+      color:var(--muted);
+      border-top:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.10);
+    }
+    .footerGrid{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
+      flex-wrap:wrap;
+    }
+    .footerLinks{display:flex; gap:12px; flex-wrap:wrap}
+    .footerLinks a{padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03)}
+    .footerLinks a:hover{border-color:rgba(255,255,255,.18); color:var(--text)}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .heroGrid{grid-template-columns: 1fr}
+      .arch{grid-template-columns: 1fr}
+      .grid{grid-template-columns: 1fr 1fr}
+      .stepper{grid-template-columns: 1fr}
+      .contactGrid{grid-template-columns: 1fr}
+    }
+    @media (max-width: 720px){
+      .navlinks{display:none}
+      .hamburger{display:inline-flex}
+      .mobileMenu{display:block}
+      .miniStats{grid-template-columns: 1fr}
+      .grid{grid-template-columns: 1fr}
+      .formRow{grid-template-columns: 1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="#top" aria-label="Rapid Systems Home">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <b>Rapid Systems</b><span class="muted">.ai</span><br/>
+            <span class="muted" style="font-size:12px">Architecture • Fundamentals • Building</span>
+          </div>
+        </a>
+
+        <nav class="navlinks" aria-label="Primary">
+          <a href="#fundamentals">Fundamentals</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#build">Build an AI</a>
+          <a href="#resources">Resources</a>
+          <a href="#contact">Support</a>
+        </nav>
+
+        <div class="rightActions">
+          <a class="btn small" href="tel:+15551234567" aria-label="Call phone support">
+            📞 Phone Support
+          </a>
+          <button class="btn icon hamburger" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <div class="mobileMenu" id="mobileMenu" hidden>
+        <a href="#fundamentals">Fundamentals</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#build">Build an AI</a>
+        <a href="#resources">Resources</a>
+        <a href="#contact">Support</a>
+        <a href="tel:+15551234567">📞 Call Support: +1 (813) 330-1448</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="heroGrid">
+          <div class="heroCard">
+            <div class="heroInner">
+              <span class="pill"><span class="dot"></span> Modern AI learning, explained like an engineer</span>
+              <h1>AI Architecture, from data to deployment.</h1>
+              <p class="sub">
+                Rapid Systems is a clean, modern site about how AI systems are built:
+                datasets, models, training, evaluation, serving, monitoring, and safety.
+                It’s practical, end-to-end, and optimized for mobile.
+              </p>
+
+              <div class="heroActions">
+                <a class="btn primary" href="#architecture">Explore the Architecture</a>
+                <a class="btn" href="#build">Build a Project</a>
+                <span class="kbd">Tip: tap 📞 to call</span>
+              </div>
+
+              <div class="miniStats" aria-label="Key highlights">
+                <div class="stat">
+                  <b>System-first</b>
+                  <span>See how data, models, and infra connect.</span>
+                </div>
+                <div class="stat">
+                  <b>Practical</b>
+                  <span>Patterns used in real AI products.</span>
+                </div>
+                <div class="stat">
+                  <b>Phone support</b>
+                  <span>Tap-to-call for help & onboarding.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="panel">
+              <div class="panelHead">
+                <div>
+                  <h3>Phone Support (Mobile-First)</h3>
+                  <p>Perfect for customers who want to talk to a human.</p>
+                </div>
+                <span class="badge"><span class="dot"></span> Live</span>
+              </div>
+              <div class="panelBody">
+                <div class="callBox">
+                  <div class="left">
+                    <b>Call Rapid Systems Support</b>
+                    <span>Mon–Fri • 9am–6pm ET</span>
+                  </div>
+                  <a class="btn primary" href="tel:+15551234567" aria-label="Call +1 555 123 4567">
+                    📞 Call
+                  </a>
+                </div>
+
+                <div style="height:10px"></div>
+
+                <div class="callBox">
+                  <div class="left">
+                    <b>Text Message</b>
+                    <span>Quick questions on mobile</span>
+                  </div>
+                  <a class="btn" href="sms:+15551234567?&body=Hi%20Rapid Systems%20Support%2C%20I%20need%20help%20with..." aria-label="Text support">
+                    💬 Text
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panelHead">
+                <div>
+                  <h3>What you’ll learn</h3>
+                  <p>Core concepts that don’t go out of style.</p>
+                </div>
+              </div>
+              <div class="panelBody">
+                <div class="nodeRow">
+                  <div class="node">
+                    <b>Data → Features</b>
+                    <span>Collection, labeling, quality, governance.</span>
+                  </div>
+                  <div class="node">
+                    <b>Modeling</b>
+                    <span>Architectures, objectives, tuning.</span>
+                  </div>
+                </div>
+                <div class="pipe"></div>
+                <div class="nodeRow">
+                  <div class="node">
+                    <b>Serving</b>
+                    <span>Latency, scaling, caching, cost.</span>
+                  </div>
+                  <div class="node">
+                    <b>Safety</b>
+                    <span>Eval, monitoring, guardrails.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- FUNDAMENTALS -->
+      <section id="fundamentals">
+        <div class="sectionTitle">
+          <div>
+            <h2>Fundamentals of Building AI</h2>
+            <p>These blocks show up in almost every successful AI system.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="iconBlob">🧾</div>
+            <h4>Data & Labels</h4>
+            <p>Define your task, source data ethically, and label with clear guidelines. Quality beats quantity when the task is narrow.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">🧠</div>
+            <h4>Model & Objective</h4>
+            <p>Pick an architecture and loss that matches your goal: classification, generation, ranking, retrieval, or forecasting.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">⚙️</div>
+            <h4>Training Loop</h4>
+            <p>Split data, train, validate, tune. Track experiments. Use baselines and ablations so you know what actually helped.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">🧪</div>
+            <h4>Evaluation</h4>
+            <p>Offline metrics + human checks. Evaluate edge cases, bias, robustness, and regressions.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">🚀</div>
+            <h4>Deployment</h4>
+            <p>Serve via API, manage latency, rate limits, caching, and cost. Roll out gradually with feature flags.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">🛡️</div>
+            <h4>Safety & Monitoring</h4>
+            <p>Log prompts/outputs (with privacy), monitor drift, add guardrails, and build a feedback loop to improve.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section id="architecture">
+        <div class="sectionTitle">
+          <div>
+            <h2>AI Architecture Map</h2>
+            <p>Tap a layer to see what it does, why it matters, and how teams typically implement it.</p>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Architecture layers">
+          <button class="tab" role="tab" aria-selected="true" data-tab="data">Data Layer</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="training">Training Layer</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="serving">Serving Layer</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="ops">MLOps Layer</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="safety">Safety Layer</button>
+        </div>
+
+        <div class="arch">
+          <div class="diagram" aria-label="Architecture diagram">
+            <div class="nodeRow">
+              <div class="node">
+                <b>Sources</b>
+                <span>Apps, logs, docs, sensors, CRM</span>
+              </div>
+              <div class="node">
+                <b>Ingest</b>
+                <span>ETL/ELT, streaming, validation</span>
+              </div>
+              <div class="node">
+                <b>Store</b>
+                <span>Lake/warehouse + versioning</span>
+              </div>
+            </div>
+            <div class="pipe"></div>
+            <div class="nodeRow">
+              <div class="node">
+                <b>Features / Embeddings</b>
+                <span>Vectors, indices, caching</span>
+              </div>
+              <div class="node">
+                <b>Model</b>
+                <span>Train / fine-tune / prompt</span>
+              </div>
+              <div class="node">
+                <b>API</b>
+                <span>Auth, rate limits, routing</span>
+              </div>
+            </div>
+            <div class="pipe"></div>
+            <div class="nodeRow">
+              <div class="node">
+                <b>Clients</b>
+                <span>Web, mobile, integrations</span>
+              </div>
+              <div class="node">
+                <b>Observability</b>
+                <span>Tracing, metrics, evals</span>
+              </div>
+              <div class="node">
+                <b>Feedback</b>
+                <span>Human review → improvements</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="details" id="tabDetails">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- BUILD -->
+      <section id="build">
+        <div class="sectionTitle">
+          <div>
+            <h2>Build an AI System (Step-by-Step)</h2>
+            <p>A simple blueprint you can use for almost any AI product.</p>
+          </div>
+        </div>
+
+        <div class="stepper">
+          <div class="steps" id="steps">
+            <!-- Filled by JS -->
+          </div>
+          <div class="stepDetail" id="stepDetail">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RESOURCES -->
+      <section id="resources">
+        <div class="sectionTitle">
+          <div>
+            <h2>Resources & Patterns</h2>
+            <p>Use these as your “system checklist” when building or auditing AI.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="iconBlob">🔎</div>
+            <h4>Retrieval + Generation</h4>
+            <p>Combine search with generation to ground outputs in your docs. Great for support, internal tools, and knowledge bases.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">📦</div>
+            <h4>Model Registry</h4>
+            <p>Track model versions, datasets, and evaluations so you can reproduce results and roll back safely.</p>
+          </div>
+          <div class="card">
+            <div class="iconBlob">📈</div>
+            <h4>Evaluation Harness</h4>
+            <p>Automate tests: accuracy, safety, latency, cost. Run them on every change like CI for AI.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact">
+        <div class="sectionTitle">
+          <div>
+            <h2>Support & Contact</h2>
+            <p>Mobile-friendly support options. Tap-to-call works instantly on phones.</p>
+          </div>
+        </div>
+
+        <div class="contactGrid">
+          <div class="panel">
+            <div class="panelHead">
+              <div>
+                <h3>Phone Support</h3>
+                <p>Fast help for onboarding, architecture reviews, and troubleshooting.</p>
+              </div>
+              <span class="badge"><span class="dot"></span> Priority</span>
+            </div>
+            <div class="panelBody">
+              <div class="callBox">
+                <div class="left">
+                  <b>Call: +1 (813) 330-1448</b>
+                  <span>Press 1 for onboarding • Press 2 for billing</span>
+                </div>
+                <a class="btn primary" href="tel:+18133301448">📞 Call Now</a>
+              </div>
+
+              <div style="height:12px"></div>
+
+              <div class="callBox">
+                <div class="left">
+                  <b>Email</b>
+                  <span>support@Rapid Systems.ai</span>
+                </div>
+                <a class="btn" href="mailto:support@Rapid Systems.ai?subject=Rapid Systems%20Support%20Request">✉️ Email</a>
+              </div>
+
+              <div class="codeBox" aria-label="Tip box">
+                Tip: Replace the phone number, email, and brand name with your real business info.
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panelHead">
+              <div>
+                <h3>Send a message</h3>
+                <p>This demo form shows success locally. Wire it to your backend when ready.</p>
+              </div>
+            </div>
+            <div class="panelBody">
+              <form id="contactForm">
+                <div class="formRow">
+                  <div>
+                    <label for="name">Name</label>
+                    <input id="name" name="name" placeholder="Your name" required />
+                  </div>
+                  <div>
+                    <label for="company">Company</label>
+                    <input id="company" name="company" placeholder="Company (optional)" />
+                  </div>
+                </div>
+
+                <div class="formRow">
+                  <div>
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" placeholder="you@domain.com" required />
+                  </div>
+                  <div>
+                    <label for="phone">Phone</label>
+                    <input id="phone" name="phone" type="tel" placeholder="+1 555 123 4567" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="message">Message</label>
+                  <textarea id="message" name="message" placeholder="What are you building? What do you need help with?" required></textarea>
+                </div>
+
+                <button class="btn primary" type="submit">Send Message</button>
+                <div id="formStatus" class="muted" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="container">
+        <div class="footerGrid">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="logo" aria-hidden="true"></div>
+              <div>
+                <b>Rapid Systems</b><span class="muted">.ai</span><br/>
+                <span class="muted" style="font-size:12px">Build AI systems with clarity.</span>
+              </div>
+            </div>
+            <p class="muted" style="max-width:60ch; line-height:1.6; margin-top:10px">
+              © <span id="year"></span> Rapid Systems. All rights reserved.
+             
+            </p>
+          </div>
+
+          <div class="footerLinks" aria-label="Footer links">
+            <a href="#fundamentals">Fundamentals</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#build">Build</a>
+            <a href="#contact">Support</a>
+            <a href="tel:+15551234567">📞 Call</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click', () => {
+      const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu.hidden = expanded;
+      menuBtn.textContent = expanded ? '☰' : '✕';
+    });
+
+    // Smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href');
+        if(!href || href === '#') return;
+        const target = document.querySelector(href);
+        if(target){
+          e.preventDefault();
+          target.scrollIntoView({ behavior:'smooth', block:'start' });
+          // Close menu on navigation
+          if(!mobileMenu.hidden){
+            mobileMenu.hidden = true;
+            menuBtn.setAttribute('aria-expanded','false');
+            menuBtn.textContent = '☰';
+          }
+        }
+      });
+    });
+
+    // Architecture tabs content
+    const tabDetails = document.getElementById('tabDetails');
+    const tabContent = {
+      data: {
+        title: "Data Layer",
+        points: [
+          "Define the task and data contract (what ‘good’ looks like).",
+          "Collect + label with guidelines, audits, and provenance.",
+          "Validate schemas, remove duplicates, and track versions.",
+          "Plan privacy, retention, and access control early."
+        ],
+        code: `DATA CHECKLIST
+- Schema validation (types, nulls, ranges)
+- Label quality review (inter-annotator agreement)
+- Dataset versioning (immutable snapshots)
+- PII handling (redaction, consent, retention)`
+      },
+      training: {
+        title: "Training Layer",
+        points: [
+          "Start with a baseline model and simple objective.",
+          "Tune with controlled experiments (log everything).",
+          "Use evaluation sets that mirror production.",
+          "Prevent leakage and measure robustness."
+        ],
+        code: `TRAINING LOOP
+for epoch in E:
+  train(model, train_set)
+  score = evaluate(model, val_set)
+  if score improves: save_checkpoint()`
+      },
+      serving: {
+        title: "Serving Layer",
+        points: [
+          "Expose models via an API gateway (auth, quotas, routing).",
+          "Optimize for latency: batching, caching, quantization.",
+          "Add fallbacks: smaller model, retrieval-only, or human handoff.",
+          "Track cost per request and slow endpoints."
+        ],
+        code: `SERVING PATTERNS
+- Cache embeddings + retrieval results
+- Batch requests when possible
+- Add timeouts + graceful degradation
+- Record request/response metadata safely`
+      },
+      ops: {
+        title: "MLOps Layer",
+        points: [
+          "Model registry + dataset registry for reproducibility.",
+          "Continuous evaluation (like CI) to prevent regressions.",
+          "Monitoring for drift, outages, and data pipeline failures.",
+          "Automated rollbacks and canary releases."
+        ],
+        code: `MLOPS MINIMUM
+- version: model + data + prompt + config
+- evals: accuracy/safety/latency/cost
+- deploy: canary + rollback
+- observe: metrics + traces + alerts`
+      },
+      safety: {
+        title: "Safety Layer",
+        points: [
+          "Define unacceptable outputs and enforce policies.",
+          "Use filters/guardrails and structured output where possible.",
+          "Test adversarial prompts and edge cases.",
+          "Human review loops for high-risk categories."
+        ],
+        code: `SAFETY PRACTICES
+- Allowlist / schema outputs
+- Content filters (input + output)
+- Red-team prompts in eval suite
+- Incident response playbook`
+      }
+    };
+
+    function renderTab(key){
+      const c = tabContent[key];
+      tabDetails.innerHTML = `
+        <h3>${c.title}</h3>
+        <ul>${c.points.map(p => `<li>${p}</li>`).join('')}</ul>
+        <div class="codeBox">${escapeHtml(c.code).replaceAll('\n','<br/>')}</div>
+      `;
+    }
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+    renderTab('data');
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected','false'));
+        btn.setAttribute('aria-selected','true');
+        renderTab(btn.dataset.tab);
+      });
+    });
+
+    // Stepper content
+    const stepsEl = document.getElementById('steps');
+    const stepDetailEl = document.getElementById('stepDetail');
+
+    const steps = [
+      {
+        title:"Define the job",
+        subtitle:"What is the model responsible for?",
+        detail:"Write a one-sentence spec, inputs/outputs, and success criteria. Decide what the system should refuse or escalate.",
+        chips:["Task spec","Success metrics","Constraints","Risk review"]
+      },
+      {
+        title:"Collect & prepare data",
+        subtitle:"Quality, coverage, governance",
+        detail:"Gather representative data. Label with guidelines. Validate schema, de-duplicate, and create train/val/test splits.",
+        chips:["Labeling guide","Data audits","Splits","Privacy"]
+      },
+      {
+        title:"Choose approach",
+        subtitle:"Baseline first, then iterate",
+        detail:"Start with the simplest model that works. Consider retrieval + generation for knowledge tasks, or classic ML for structured data.",
+        chips:["Baseline","RAG","Fine-tune","Classic ML"]
+      },
+      {
+        title:"Train & tune",
+        subtitle:"Track experiments, avoid leakage",
+        detail:"Run controlled experiments. Log configs, metrics, and artifacts. Use ablations to prove what helped.",
+        chips:["Experiment tracking","Ablations","Checkpoints","Hyperparams"]
+      },
+      {
+        title:"Evaluate & red-team",
+        subtitle:"Measure what matters in production",
+        detail:"Combine offline metrics, human review, and adversarial tests. Build an evaluation harness you can rerun for every change.",
+        chips:["Eval suite","Edge cases","Bias checks","Safety tests"]
+      },
+      {
+        title:"Deploy & monitor",
+        subtitle:"Operate it like a product",
+        detail:"Serve behind an API, monitor latency/cost/drift, and establish feedback loops. Roll out with canaries and fast rollback.",
+        chips:["API gateway","Monitoring","Canary","Feedback loop"]
+      }
+    ];
+
+    function renderSteps(activeIndex){
+      stepsEl.innerHTML = steps.map((s, i) => `
+        <div class="step" role="button" tabindex="0"
+             aria-current="${i === activeIndex ? 'true' : 'false'}"
+             data-i="${i}">
+          <div class="num">${i+1}</div>
+          <div>
+            <b>${s.title}</b>
+            <span>${s.subtitle}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const s = steps[activeIndex];
+      stepDetailEl.innerHTML = `
+        <h3>${activeIndex+1}. ${s.title}</h3>
+        <p>${s.detail}</p>
+        <div class="chips">${s.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>
+      `;
+
+      stepsEl.querySelectorAll('.step').forEach(node => {
+        node.addEventListener('click', () => renderSteps(Number(node.dataset.i)));
+        node.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') renderSteps(Number(node.dataset.i));
+        });
+      });
+    }
+    renderSteps(0);
+
+    // Contact form (demo)
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = "✅ Message queued (demo). Connect this form to your backend to receive submissions.";
+      form.reset();
+    });
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
